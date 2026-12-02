@@ -1,0 +1,67 @@
+name: qx-drive
+x-app: &app
+  build: .
+  environment:
+    Qx_ADMIN_EMAIL: ${Qx_ADMIN_EMAIL:?Run setup first}
+    Qx_ADMIN_SETUP_CODE: ${Qx_ADMIN_SETUP_CODE:?Run setup first}
+    Qx_PORTAL_ORIGIN: ${Qx_PORTAL_ORIGIN:-http://127.0.0.1:8100}
+    Qx_ENV: ${Qx_ENV:-development}
+    Qx_ORIGIN: ${Qx_ORIGIN:-http://127.0.0.1:8100}
+    Qx_GOOGLE_CLIENT_ID: ${Qx_GOOGLE_CLIENT_ID:?Set Qx_GOOGLE_CLIENT_ID}
+    Qx_GOOGLE_CLIENT_SECRET: ${Qx_GOOGLE_CLIENT_SECRET:?Set Qx_GOOGLE_CLIENT_SECRET}
+    Qx_GOOGLE_DOMAIN: ${Qx_GOOGLE_DOMAIN:-}
+    Qx_TOKEN_KEY: ${Qx_TOKEN_KEY:?Set Qx_TOKEN_KEY}
+    Qx_SECRET_KEY: ${Qx_SECRET_KEY:?Set Qx_SECRET_KEY}
+    Qx_DB_NAME: ${Qx_DB_NAME:?Set Qx_DB_NAME}
+    Qx_DB_USER: ${Qx_DB_USER:?Set Qx_DB_USER}
+    Qx_DB_PASSWORD: ${Qx_DB_PASSWORD:?Set Qx_DB_PASSWORD}
+    Qx_DB_SSLMODE: ${Qx_DB_SSLMODE:-disable}
+    Qx_DB_HOST: db
+    Qx_DB_PORT: 5432
+    EMAIL_BACKEND: ${EMAIL_BACKEND:-}
+    EMAIL_HOST: ${EMAIL_HOST:-smtp.gmail.com}
+    EMAIL_PORT: ${EMAIL_PORT:-587}
+    EMAIL_USE_TLS: ${EMAIL_USE_TLS:-true}
+    EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+    EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-}
+  init: true
+  security_opt: ["no-new-privileges:true"]
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${Qx_DB_NAME:?Set Qx_DB_NAME}
+      POSTGRES_USER: Qx_cluster_admin
+      Qx_DB_USER: ${Qx_DB_USER:?Set Qx_DB_USER}
+      Qx_DB_PASSWORD: ${Qx_DB_PASSWORD:?Set Qx_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${Qx_PG_ADMIN_PASSWORD:?Set Qx_PG_ADMIN_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *app
+    command: ["python","manage.py","migrate","--noinput"]
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    <<: *app
+    restart: unless-stopped
+    ports: ["127.0.0.1:8100:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+  worker:
+    <<: *app
+    restart: unless-stopped
+    command: ["python","manage.py","desk_worker"]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  postgres-data:
+    name: qi-office_postgres-data

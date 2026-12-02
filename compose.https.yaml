@@ -1,0 +1,26 @@
+services:
+  web:
+    environment:
+      Qx_INGRESS_IP: 172.29.227.10
+    networks: [default, ingress]
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [web]
+    ports: ["80:80", "443:443"]
+    environment:
+      Qx_PUBLIC_DOMAIN: ${Qx_PUBLIC_DOMAIN:?Set Qx_PUBLIC_DOMAIN to the public hostname}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      ingress:
+        ipv4_address: 172.29.227.10
+networks:
+  ingress:
+    ipam:
+      config: [{subnet: 172.29.227.0/24}]
+volumes:
+  caddy-data:
+  caddy-config:

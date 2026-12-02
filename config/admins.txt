@@ -1,0 +1,3 @@
+# Qx-Drive Office - Administrator Management
+# Admins and roles are securely stored in the database and managed via the Superadmin portal.
+
