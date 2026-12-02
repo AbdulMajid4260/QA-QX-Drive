@@ -236,7 +236,7 @@ def browse_page(account, view, parent, query, page):
         return Workspace(account).list(view, parent, query, page)
     from django.db.models import Case, When, Value, IntegerField, Exists, OuterRef, Q
     from django.db.models.fields.json import KT
-    from django.db.models.functions import Lower
+    from django.db.models.functions import Collate, Lower
 
     items = Item.objects.filter(account=account).only("gid", "accepted", "observed")
     ws = Workspace(account, rows=[])
@@ -264,7 +264,7 @@ def browse_page(account, view, parent, query, page):
         )
     qs = qs.order_by(
         Case(When(accepted__mime=FOLDER, then=Value(0)), default=Value(1), output_field=IntegerField()),
-        Lower(KT("accepted__name")),
+        Collate(Lower(KT("accepted__name")), "C"),
         "gid",
     )
     total = qs.count()

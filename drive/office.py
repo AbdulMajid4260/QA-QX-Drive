@@ -972,13 +972,14 @@ def review(r, pk):
         notice.item.refresh_from_db()
         if notice.item.accepted and not notice.item.accepted["trash"]:
             audience = data.get("audience")
-            recipients = targets(data)
             if audience == "retain":
                 existing = Resource.objects.filter(item=notice.item).first()
                 audience = "company" if not existing or existing.company else "selected"
                 recipients = list(existing.recipients.all()) if existing else []
-                if audience=="selected" and not recipients:
-                    audience="private"
+                if audience == "selected" and not recipients:
+                    audience = "private"
+            else:
+                recipients = targets(data) if audience == "selected" else []
             distribute(notice.item, audience, recipients, sender=r.user)
     return JsonResponse({"ok":True})
 
