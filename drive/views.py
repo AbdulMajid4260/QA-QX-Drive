@@ -1,6 +1,5 @@
 from functools import wraps
 import json
-import logging
 from contextlib import closing
 from urllib.parse import quote, urlencode
 
@@ -13,10 +12,8 @@ from . import actions, identity
 from .domain import FOLDER, Problem
 from .models import Account, Audit, Notice, Stream
 from .providers import provider
-from .sync import decide, sync_page
+from .sync import sync_page
 from .workspace import Workspace, download, browse_page
-
-logger = logging.getLogger("Qx")
 
 
 def csrf_failure(request, reason=""):
@@ -185,12 +182,6 @@ def inbox(request, account):
             "page": page,
         }
     )
-
-
-@endpoint("POST")
-def review(request, account, nid):
-    decide(account, nid, body(request).get("choice"))
-    return JsonResponse({"ok": True})
 
 
 @endpoint("POST")

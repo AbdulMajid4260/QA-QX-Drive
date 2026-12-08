@@ -1,6 +1,5 @@
-import os
 from django.conf import settings
-from django.http import JsonResponse, HttpResponse
+from django.http import HttpResponse
 from django.utils.cache import patch_vary_headers
 
 SUPERADMIN_EMAIL = "abdulmajid.sm.dev@gmail.com"

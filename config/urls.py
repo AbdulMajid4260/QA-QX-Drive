@@ -7,7 +7,7 @@ urlpatterns = [
     path("",o.shell), path("tools",o.shell), path("tools/",o.shell), path("auth/connect",o.connect),path("auth/callback",o.callback),
     path("office/session",o.session),path("office/auth/send-otp",o.send_otp),path("office/auth/verify-otp",o.verify_otp),path("office/auth/<str:mode>",o.authenticate_member),
     path("office/superadmin/users",o.superadmin_users),path("office/superadmin/role",o.superadmin_role),
-    path("office/invite",o.invite),path("office/directory",o.directory),path("office/library",o.catalog),
+    path("office/directory",o.directory),path("office/library",o.catalog),
     path("office/resources/<int:pk>/content",o.content),path("office/resources/<int:pk>/media",o.media),
     path("office/resources/<int:pk>/pdf",o.pdf_export),path("office/resources/<int:pk>/view",o.view_mark),
     path("office/resources/<int:pk>/thumb",o.thumb),

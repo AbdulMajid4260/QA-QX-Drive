@@ -1,4 +1,3 @@
-import hashlib
 import secrets
 import random
 import re
@@ -10,22 +9,20 @@ from datetime import timedelta
 from functools import wraps
 from django import forms
 from django.conf import settings
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import login, logout
 from django.contrib.auth.models import User
-from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.db import transaction, IntegrityError
+from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import redirect
 from django.utils.crypto import salted_hmac
 from django.utils import timezone
-from django.utils.dateparse import parse_datetime
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_POST
 from . import members, identity
 from .domain import FOLDER, Problem
-from .models import Account, Audit, Bulletin, Invitation, Item, Notice, Profile, Resource, Task, Ticket, Viewed, EmailOTP
+from .models import Account, Audit, Bulletin, Item, Notice, Profile, Resource, Task, Ticket, Viewed, EmailOTP
 from .office_access import manager, is_superadmin, SUPERADMIN_EMAIL, DEFAULT_ADMIN_EMAIL
 from .providers import provider
 import json
@@ -451,17 +448,6 @@ def superadmin_role(r):
         pass
 
     return JsonResponse({"ok": True, "user_id": target.id, "is_staff": target.is_staff, "is_active": target.is_active})
-
-
-@api("POST", admin=True)
-def invite(r):
-    email = forms.EmailField().clean(body(r).get("email")).lower()
-    if User.objects.filter(username=identity.username(email)).exists():
-        raise Problem("This user already has an account.")
-    code = secrets.token_urlsafe(24)
-    Invitation.objects.update_or_create(email=email, defaults={"digest": hashlib.sha256(code.encode()).hexdigest(),
-                                            "expires":timezone.now()+timedelta(days=2)})
-    return JsonResponse({"code": code, "email":email})
 
 
 def allowed(user):
